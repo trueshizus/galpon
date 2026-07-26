@@ -1,0 +1,41 @@
+# Secrets & tokens
+.env
+*.token
+*-token
+*_TOKEN
+CB_TOKEN
+
+# Hermes
+.hermes/
+
+# Config (tiene tokens)
+.config/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Docker
+docker-compose.override.yml
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Cache & temp
+.cache/
+.npm/
+.claude/
+
+# Backups & large files
+*.tar.gz
+*.zip
+/root/backups/

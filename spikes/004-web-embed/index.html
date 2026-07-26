@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Argentina en Vivo — Partidos Históricos</title>
+<style>
+  :root {
+    --celeste: #75AADB;
+    --celeste-oscuro: #4A90C4;
+    --blanco: #FFFFFF;
+    --dorado: #F4B41A;
+    --dorado-oscuro: #C4920E;
+    --bg: #0a0a1a;
+    --texto: #e0e0e0;
+    --gris: #2a2a3a;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--texto);
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* ── Header ── */
+  .header {
+    background: linear-gradient(135deg, var(--celeste) 0%, var(--celeste-oscuro) 50%, var(--celeste) 100%);
+    padding: 1rem 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 3px solid var(--dorado);
+    box-shadow: 0 2px 20px rgba(117, 170, 219, 0.3);
+  }
+
+  .header-logo {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .header-logo .bandera {
+    font-size: 2rem;
+  }
+
+  .header h1 {
+    color: var(--blanco);
+    font-size: 1.5rem;
+    font-weight: 800;
+    text-shadow: 0 2px 4px rgba(0,0,0,0.2);
+  }
+
+  .header .subtitle {
+    color: rgba(255,255,255,0.85);
+    font-size: 0.85rem;
+    font-weight: 400;
+  }
+
+  /* ── Countdown ── */
+  .countdown-bar {
+    background: var(--gris);
+    padding: 0.75rem 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 1rem;
+    border-bottom: 1px solid rgba(244, 180, 26, 0.3);
+  }
+
+  .countdown-bar .label {
+    color: var(--dorado);
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    font-size: 0.8rem;
+  }
+
+  .countdown-bar .timer {
+    font-family: 'Courier New', monospace;
+    font-size: 1.3rem;
+    font-weight: 700;
+    color: var(--blanco);
+    background: rgba(0,0,0,0.3);
+    padding: 0.25rem 1rem;
+    border-radius: 6px;
+  }
+
+  .countdown-bar .next-match {
+    color: var(--celeste);
+    font-size: 0.9rem;
+  }
+
+  /* ── Main layout ── */
+  .main {
+    display: flex;
+    flex: 1;
+    gap: 0;
+  }
+
+  /* ── Video player ── */
+  .player-section {
+    flex: 3;
+    min-width: 0;
+    background: #000;
+    position: relative;
+  }
+
+  .player-wrapper {
+    position: relative;
+    padding-bottom: 56.25%; /* 16:9 */
+    height: 0;
+    overflow: hidden;
+  }
+
+  .player-wrapper iframe {
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%;
+    height: 100%;
+    border: none;
+  }
+
+  .match-info {
+    padding: 1rem 2rem;
+    background: var(--gris);
+    border-top: 2px solid var(--dorado);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .match-info .teams {
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: var(--blanco);
+  }
+
+  .match-info .score {
+    font-size: 1.8rem;
+    font-weight: 900;
+    color: var(--dorado);
+    background: rgba(0,0,0,0.4);
+    padding: 0.2rem 1rem;
+    border-radius: 8px;
+  }
+
+  .match-info .meta {
+    font-size: 0.8rem;
+    color: #aaa;
+  }
+
+  /* ── Chat / Reddit sidebar ── */
+  .chat-section {
+    flex: 1;
+    min-width: 320px;
+    max-width: 420px;
+    background: #12122a;
+    border-left: 1px solid var(--gris);
+    display: flex;
+    flex-direction: column;
+  }
+
+  .chat-header {
+    padding: 0.75rem 1rem;
+    background: var(--gris);
+    border-bottom: 1px solid rgba(244, 180, 26, 0.3);
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .chat-header .reddit-icon {
+    width: 24px; height: 24px;
+    background: #FF4500;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-weight: 900;
+    font-size: 0.75rem;
+  }
+
+  .chat-header span {
+    font-weight: 700;
+    color: var(--blanco);
+    font-size: 0.9rem;
+  }
+
+  .reddit-embed-container {
+    flex: 1;
+    overflow-y: auto;
+    padding: 0.5rem;
+  }
+
+  .reddit-embed-container .reddit-embed-bq {
+    border: none !important;
+    height: auto !important;
+    min-height: 100%;
+  }
+
+  .chat-link {
+    padding: 0.75rem 1rem;
+    background: var(--gris);
+    border-top: 1px solid var(--gris);
+    text-align: center;
+  }
+
+  .chat-link a {
+    color: var(--celeste);
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 0.85rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+
+  .chat-link a:hover {
+    color: var(--dorado);
+  }
+
+  /* ── Footer ── */
+  .footer {
+    background: var(--gris);
+    padding: 0.75rem 2rem;
+    text-align: center;
+    font-size: 0.75rem;
+    color: #666;
+    border-top: 1px solid var(--gris);
+  }
+
+  .footer a { color: var(--celeste); text-decoration: none; }
+
+  /* ── Schedule section ── */
+  .schedule-bar {
+    background: rgba(244, 180, 26, 0.08);
+    padding: 0.5rem 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 1.5rem;
+    font-size: 0.8rem;
+    color: #aaa;
+    flex-wrap: wrap;
+  }
+
+  .schedule-bar .next-up {
+    color: var(--dorado);
+    font-weight: 600;
+  }
+
+  /* ── Responsive ── */
+  @media (max-width: 768px) {
+    .main { flex-direction: column; }
+    .chat-section { max-width: 100%; min-width: 100%; min-height: 350px; }
+    .header h1 { font-size: 1.1rem; }
+    .match-info .teams { font-size: 1rem; }
+    .match-info .score { font-size: 1.4rem; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ═══════════ HEADER ═══════════ -->
+<header class="header">
+  <div class="header-logo">
+    <span class="bandera">🇦🇷</span>
+    <div>
+      <h1>Argentina Histórica</h1>
+      <div class="subtitle">Todos los viernes 21:00 ART — Reviví la gloria</div>
+    </div>
+  </div>
+  <div style="text-align:right">
+    <div style="color:var(--dorado); font-weight:700; font-size:1.1rem;">⚽ EN VIVO</div>
+    <div style="font-size:0.7rem; color:rgba(255,255,255,0.7);">r/argentina</div>
+  </div>
+</header>
+
+<!-- ═══════════ COUNTDOWN ═══════════ -->
+<div class="countdown-bar">
+  <span class="label">⏱ Próximo partido</span>
+  <span class="timer" id="countdown">--:--:--:--</span>
+  <span class="next-match" id="nextMatch">—</span>
+</div>
+
+<!-- ═══════════ SCHEDULE ═══════════ -->
+<div class="schedule-bar" id="scheduleBar">
+  <span>📅 <strong>Viernes</strong> 21:00 ART</span>
+  <span class="next-up" id="thisFriday">—</span>
+</div>
+
+<!-- ═══════════ MAIN ═══════════ -->
+<div class="main">
+  <!-- Player -->
+  <section class="player-section">
+    <div class="player-wrapper">
+      <!-- Placeholder: Argentina vs Francia Final 2022 (highlights FIFA) -->
+      <iframe
+        id="youtubePlayer"
+        src="https://www.youtube.com/embed/zhEWqfP6V_w?autoplay=0&rel=0&modestbranding=1"
+        title="Partido de Argentina"
+        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+        allowfullscreen>
+      </iframe>
+    </div>
+    <div class="match-info">
+      <div>
+        <div class="teams">🇦🇷 Argentina vs Francia 🇫🇷</div>
+        <div class="meta">Final · Copa del Mundo 2022 · 18 dic 2022</div>
+      </div>
+      <div class="score">3 (4) — 3 (2)</div>
+    </div>
+  </section>
+
+  <!-- Reddit Chat -->
+  <aside class="chat-section">
+    <div class="chat-header">
+      <div class="reddit-icon">r/</div>
+      <span>Discusión en Reddit</span>
+    </div>
+    <div class="reddit-embed-container" id="redditEmbed">
+      <!-- Reddit oEmbed se carga dinámicamente -->
+      <div style="padding:2rem; text-align:center; color:#888;">
+        <p>Cargando comentarios...</p>
+        <p style="font-size:0.8rem; margin-top:1rem;">
+          💬 Participá en el thread de <strong>r/argentina</strong>
+        </p>
+      </div>
+    </div>
+    <div class="chat-link">
+      <a id="redditLink" href="https://www.reddit.com/r/argentina/" target="_blank" rel="noopener">
+        🔗 Abrir en Reddit →
+      </a>
+    </div>
+  </aside>
+</div>
+
+<!-- ═══════════ FOOTER ═══════════ -->
+<footer class="footer">
+  Parte del ecosistema <a href="https://canillita.dev">canillita.dev</a> ·
+  Hecho con 🧉 por Shizus ·
+  Los videos pertenecen a sus respectivos dueños
+</footer>
+
+<!-- ═══════════ SCRIPTS ═══════════ -->
+<script>
+// ── Countdown al próximo viernes 21:00 ART (GMT-3) ──
+function getNextFriday9PM() {
+  const now = new Date();
+  const art = new Date(now.toLocaleString("en-US", {timeZone: "America/Argentina/Buenos_Aires"}));
+
+  // Crear fecha en zona ARG
+  const friday = new Date(art);
+  const day = friday.getDay(); // 0=dom, 5=viernes
+
+  // Días hasta el próximo viernes
+  let daysUntilFriday = (5 - day + 7) % 7;
+  if (daysUntilFriday === 0) {
+    // Hoy es viernes — si ya pasaron las 21, siguiente viernes
+    if (friday.getHours() >= 21) {
+      daysUntilFriday = 7;
+    }
+  }
+
+  friday.setDate(friday.getDate() + daysUntilFriday);
+  friday.setHours(21, 0, 0, 0);
+
+  return friday;
+}
+
+function updateCountdown() {
+  const now = new Date();
+  const target = getNextFriday9PM();
+  const diff = target - now;
+
+  if (diff <= 0) {
+    document.getElementById('countdown').textContent = '🔴 EN VIVO AHORA';
+    document.getElementById('countdown').style.color = '#ff4444';
+    return;
+  }
+
+  const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+  const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
+  const mins = Math.floor((diff / (1000 * 60)) % 60);
+  const secs = Math.floor((diff / 1000) % 60);
+
+  document.getElementById('countdown').textContent =
+    `${String(days).padStart(2,'0')}d ${String(hours).padStart(2,'0')}h ${String(mins).padStart(2,'0')}m ${String(secs).padStart(2,'0')}s`;
+  document.getElementById('countdown').style.color = 'var(--blanco)';
+}
+
+// Mostrar fecha del próximo viernes
+function updateSchedule() {
+  const target = getNextFriday9PM();
+  const options = { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' };
+  const dateStr = target.toLocaleDateString('es-AR', options);
+  document.getElementById('thisFriday').textContent = dateStr;
+}
+
+updateCountdown();
+updateSchedule();
+setInterval(updateCountdown, 1000);
+
+// ── Reddit oEmbed loader ──
+async function loadRedditEmbed() {
+  const postUrl = 'https://www.reddit.com/r/argentina/comments/1g6p6rp/'; // placeholder
+  const oembedUrl = `https://www.reddit.com/oembed?url=${encodeURIComponent(postUrl)}&parent=true`;
+
+  try {
+    const resp = await fetch(oembedUrl);
+    const data = await resp.json();
+
+    if (data.html) {
+      document.getElementById('redditEmbed').innerHTML = data.html;
+      document.getElementById('redditLink').href = postUrl;
+
+      // Cargar el script de Reddit (widgets.js)
+      if (!document.querySelector('script[src*="embed.reddit.com"]')) {
+        const script = document.createElement('script');
+        script.src = 'https://embed.reddit.com/widgets.js';
+        script.async = true;
+        script.charset = 'UTF-8';
+        document.body.appendChild(script);
+      }
+    }
+  } catch(e) {
+    console.log('oEmbed falló, usando link directo:', e);
+    document.getElementById('redditEmbed').innerHTML = `
+      <div style="padding:2rem; text-align:center;">
+        <p style="font-size:1.5rem;">💬</p>
+        <p>Unite a la discusión en</p>
+        <p><strong style="color:var(--celeste);">r/argentina</strong></p>
+      </div>`;
+  }
+}
+
+loadRedditEmbed();
+</script>
+</body>
+</html>
